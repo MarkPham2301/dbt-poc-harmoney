@@ -5,7 +5,7 @@ require-dbt-version: ">=0.18.0"
 config-version: 2
 
 # Configure database connection profile for dbt to use
-profile: '{profile}'
+profile: 'poc_dbt'
 
 # Set paths for dbt objects
 analysis-paths: ["analysis"]
