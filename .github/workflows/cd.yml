@@ -1,0 +1,29 @@
+# .github/workflows/cd.yml
+name: dbt-cd
+on:
+  push:
+    branches: [main]
+concurrency: { group: dbt-cd-prod, cancel-in-progress: false }
+permissions: { id-token: write, contents: read }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: prod
+    env:
+      SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+      SNOWFLAKE_ROLE: POC_DBT
+      SNOWFLAKE_WAREHOUSE: POC_DBT_WH
+      SNOWFLAKE_DATABASE: POC_DBT
+      SNOWFLAKE_SCHEMA: DBT
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: snowflakedb/snowflake-actions@v3
+        with: { use-oidc: true, cli-version: "3.28" }
+      - run: |
+          snow dbt deploy POC_PROJECT -x --source . \
+            --default-target prod --default-env prod --dbt-version 2.0.0
+      - run: |
+          snow dbt execute -x \
+            --import "SYSTEM\$DBT_GET_LAST_SUCCESSFUL_RUN_TARGET('POC_DBT.DBT.POC_PROJECT') AS 'state'" \
+            --no-writeback POC_PROJECT build --target prod --state ./imports/state --select state:modified+
