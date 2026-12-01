@@ -2,6 +2,6 @@
 poc_dbt:
   target: dev
   outputs:
-    dev:  { type: snowflake, account: "", user: "", role: POC_DBT, warehouse: POC_DBT_WH, database: POC_DBT, schema: "{{ env_var('DBT_DEV_SCHEMA', 'DEV') }}", threads: 8 }
-    ci:   { type: snowflake, account: "", user: "", role: POC_DBT, warehouse: POC_DBT_WH, database: POC_DBT, schema: "{{ env_var('DBT_CI_SCHEMA', 'CI') }}", threads: 8 }
-    prod: { type: snowflake, account: "", user: "", role: POC_DBT, warehouse: POC_DBT_WH, database: POC_DBT, schema: PROD, threads: 8 }
+    dev:  { type: snowflake, account: "not needed", user: "not needed", role: POC_DBT, warehouse: POC_DBT_WH, database: POC_DBT, schema: "{{ env_var('DBT_DEV_SCHEMA', 'DEV') }}", threads: 8 }
+    ci:   { type: snowflake, account: "not needed", user: "not needed", role: POC_DBT, warehouse: POC_DBT_WH, database: POC_DBT, schema: "{{ env_var('DBT_CI_SCHEMA', 'CI') }}", threads: 8 }
+    prod: { type: snowflake, account: "not needed", user: "not needed", role: POC_DBT, warehouse: POC_DBT_WH, database: POC_DBT, schema: PROD, threads: 8 }
