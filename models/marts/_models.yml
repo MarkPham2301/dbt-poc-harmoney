@@ -1,0 +1,14 @@
+# models/marts/_models.yml
+version: 2
+models:
+  - name: fct_customer_orders
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: market_segment
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['AUTOMOBILE', 'BUILDING', 'FURNITURE', 'HOUSEHOLD', 'MACHINERY']
+      - name: order_count
+        data_tests: [not_null]
