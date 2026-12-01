@@ -1,0 +1,33 @@
+# .github/workflows/ci.yml
+name: dbt-ci
+on:
+  pull_request:
+    branches: [main]
+concurrency:
+  group: dbt-ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+permissions: { id-token: write, contents: read }
+env:
+  SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+  SNOWFLAKE_ROLE: POC_DBT
+  SNOWFLAKE_WAREHOUSE: POC_DBT_WH
+  SNOWFLAKE_DATABASE: POC_DBT
+  SNOWFLAKE_SCHEMA: DBT
+  PR_ID: PR_${{ github.event.pull_request.number }}
+jobs:
+  slim-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: snowflakedb/snowflake-actions@v3
+        with: { use-oidc: true, cli-version: "3.28" }
+      - run: snow connection test -x
+      - run: |
+          snow dbt deploy "POC_${PR_ID}" -x --source . \
+            --default-target ci --default-env ci --dbt-version 2.0.0
+      - run: |
+          snow dbt execute -x \
+            --import "SYSTEM\$DBT_GET_LAST_SUCCESSFUL_RUN_TARGET('POC_DBT.DBT.POC_PROJECT') AS 'state'" \
+            --env-vars "{\"DBT_CI_SCHEMA\": \"${PR_ID}\"}" \
+            "POC_${PR_ID}" build --target ci --state ./imports/state --defer --select state:modified+
