@@ -1,0 +1,21 @@
+name: dbt-pr-cleanup
+on:
+  pull_request:
+    types: [closed]          # merged or closed without merging
+permissions: { id-token: write, contents: read }
+env:
+  SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+  SNOWFLAKE_ROLE: POC_CI
+  SNOWFLAKE_WAREHOUSE: POC_DBT_WH
+  SNOWFLAKE_DATABASE: POC_CI
+  SNOWFLAKE_SCHEMA: DBT
+  PR_ID: PR_${{ github.event.pull_request.number }}
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: snowflakedb/snowflake-actions@v3
+        with: { use-oidc: true, cli-version: "3.28" }
+      - name: Drop PR tester object and schema
+        run: |
+          snow sql -x -q "DROP DBT PROJECT IF EXISTS POC_CI.DBT.POC_${PR_ID}; DROP SCHEMA IF EXISTS POC_CI.${PR_ID};"
