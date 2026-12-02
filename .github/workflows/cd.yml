@@ -25,5 +25,5 @@ jobs:
             --default-target prod --default-env prod --dbt-version 2.0.0
       - run: |
           snow dbt execute -x \
-            --import "SYSTEM\$DBT_GET_LAST_SUCCESSFUL_RUN_TARGET('POC_DBT.DBT.POC_PROJECT') AS 'state'" \
+            --import "SYSTEM\$DBT_GET_LAST_SUCCESSFUL_RUN_TARGET('POC_PROD.DBT.POC_PROJECT') AS 'state'" \
             --no-writeback POC_PROJECT build --target prod --state ./imports/state --select state:modified+
