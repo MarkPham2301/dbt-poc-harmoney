@@ -9,9 +9,9 @@ concurrency:
 permissions: { id-token: write, contents: read }
 env:
   SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
-  SNOWFLAKE_ROLE: POC_DBT
+  SNOWFLAKE_ROLE: POC_CI
   SNOWFLAKE_WAREHOUSE: POC_DBT_WH
-  SNOWFLAKE_DATABASE: POC_DBT
+  SNOWFLAKE_DATABASE: POC_CI
   SNOWFLAKE_SCHEMA: DBT
   PR_ID: PR_${{ github.event.pull_request.number }}
 jobs:
@@ -28,6 +28,6 @@ jobs:
             --default-target ci --default-env ci --dbt-version 2.0.0
       - run: |
           snow dbt execute -x \
-            --import "SYSTEM\$DBT_GET_LAST_SUCCESSFUL_RUN_TARGET('POC_DBT.DBT.POC_PROJECT') AS 'state'" \
+            --import "SYSTEM\$DBT_GET_LAST_SUCCESSFUL_RUN_TARGET('POC_PROD.DBT.POC_PROJECT') AS 'state'" \
             --env-vars "{\"DBT_CI_SCHEMA\": \"${PR_ID}\"}" \
             "POC_${PR_ID}" build --target ci --state ./imports/state --defer --select state:modified+
