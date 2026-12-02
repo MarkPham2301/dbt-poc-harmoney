@@ -11,9 +11,9 @@ jobs:
     environment: prod
     env:
       SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
-      SNOWFLAKE_ROLE: POC_DBT
+      SNOWFLAKE_ROLE: POC_PROD
       SNOWFLAKE_WAREHOUSE: POC_DBT_WH
-      SNOWFLAKE_DATABASE: POC_DBT
+      SNOWFLAKE_DATABASE: POC_PROD
       SNOWFLAKE_SCHEMA: DBT
     steps:
       - uses: actions/checkout@v4
