@@ -9,10 +9,11 @@ concurrency:
 permissions: { id-token: write, contents: read }
 env:
   SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
-  SNOWFLAKE_ROLE: POC_PROD
+  SNOWFLAKE_ROLE: POC_CI
   SNOWFLAKE_WAREHOUSE: POC_DBT_WH
-  SNOWFLAKE_DATABASE: POC_PROD
+  SNOWFLAKE_DATABASE: POC_CI
   SNOWFLAKE_SCHEMA: DBT
+  PR_ID: PR_${{ github.event.pull_request.number }}
 jobs:
   slim-ci:
     runs-on: ubuntu-latest
